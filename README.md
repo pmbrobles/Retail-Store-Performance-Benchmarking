@@ -1,42 +1,50 @@
-# Retail Store Performance Benchmarking
+# Aspect-Based Customer Experience Analytics for Multi-Store Quick Service Restaurant Decision Support
 
-This academic project compares sales growth from a simulated retail store with Stats NZ Retail Trade Survey benchmarks. I used Python, MySQL, and Power BI to assess overall performance, identify gaps by product category, and recommend priorities for the next quarter.
+## Project overview
 
-## Dashboard
+Which customer experience strengths and concerns are shared across stores, and which warrant a closer look at individual locations?
 
-![Overall Benchmark dashboard showing store revenue and sales growth against Stats NZ benchmarks](images/overall-benchmark.png)
+For my master’s capstone, I built a Python workflow using aspect-based sentiment analysis (ABSA) to profile customer experience across 23,223 online reviews from 40 US McDonald’s stores. I created an interactive Power BI dashboard to compare overall and store-level feedback and highlight areas for further investigation.
+
+![Aggregate Overview showing aspect prevalence, sentiment and classifications across 40 stores](dashboard/Page%201_Aggregate%20Overview.webp)
+
+## Business problem
+
+Star ratings summarise the overall experience. Written reviews explain what customers praise or complain about, but large volumes of comments are difficult to compare systematically across stores.
+
+Pooling feedback can hide issues concentrated at particular locations. Examining stores individually can miss concerns that recur across locations. Comparing both levels helps regional and store managers decide which concerns warrant broader investigation and which need a closer look at a specific store.
+
+## Data and approach
+
+1. **Prepare the reviews.** Cleaned and standardised the [McDonald’s Store Reviews dataset](https://doi.org/10.34740/KAGGLE/DSV/5968827). The model scored 27,196 eligible reviews. After removing qualifying exact duplicates, 23,223 reviews were retained for analysis.
+2. **Define the aspects.** Used prior research and recurring themes in the reviews to define seven customer experience aspects: **Food, Staff Interaction, Ambiance, Speed, Order Accuracy, Price and Location**.
+3. **Detect and evaluate sentiment.** Used a pretrained zero-shot BART-NLI model with cue-based rules to detect aspects and their sentiment. The final configuration achieved a combined aspect-and-sentiment F1 score of **0.673** on the 400 manually annotated reviews used for model refinement and evaluation.
+4. **Compare results.** Created overall and store-level profiles and assigned **Maintain**, **Monitor** or **Improve** classifications. The dashboard displays **No Data** when there are no detected observations for an aspect at the selected level.
+
+## Key findings
+
+- **Order Accuracy and Staff Interaction** were classified as **Improve** when feedback was pooled across all 40 stores.
+- **Store-level results varied.** Among the 36 stores shown in Store Distribution, Order Accuracy was classified as **Improve** at 17 and **Monitor** at 19. Staff Interaction was classified as **Improve** at 9, **Monitor** at 17 and **Maintain** at 10.
+- **Some concerns stood out at individual locations.** In the Store Profile example, Food, Speed and Ambiance were classified as **Improve** at store S014 and **Maintain** overall.
+
+## Power BI dashboard
 
 | Page | What it shows |
-|---|---|
-| Overall Benchmark | Store revenue, year-over-year sales growth, and the gap versus the market benchmark |
-| [Product Category Performance](images/product-category-performance.png) | Each category’s share of store revenue and sales growth compared with its market benchmark |
-| [Next Quarter Action Plan](images/next-quarter-action-plan.png) | Category priorities based on revenue share and the growth gap, with breakdowns by sales channel and payment method |
+| --- | --- |
+| [Aggregate Overview](dashboard/Page%201_Aggregate%20Overview.webp) | Aspect prevalence, sentiment and classifications across all 40 stores and 23,223 reviews. |
+| [Store Distribution](dashboard/Page%202_Store%20Distribution.webp) | How classifications vary across the 36 stores shown, with filters for aspect and classification. |
+| [Store Profile](dashboard/Page%203_Store%20Profile.webp) | How a selected store compares with the overall results, with positive sentiment, observation counts and classifications by aspect. |
 
-## Key finding
+Four stores had three reviews each. They contributed to the overall results and were excluded from both store-level pages.
 
-In 2024, the simulated store generated **$524,881 in revenue**. Sales grew **6.83% year over year**, compared with **1.30%** for the market benchmark, a difference of **5.53 percentage points**.
+## Python notebooks
 
-## How I built it
-
-1. **Python** — Cleaned and validated both datasets, mapped store product categories to Stats NZ retail categories, and aligned the data by quarter.
-2. **MySQL** — Built a star schema with four dimension tables and two fact tables to support transaction analysis and quarterly benchmarking.
-3. **Power BI** — Created a three-page dashboard with DAX measures for revenue share, sales growth, and benchmark gaps.
-
-## Data sources
-
-- [Synthetic retail store transactions (Kaggle)](https://www.kaggle.com/code/reshmaharidhas/data-cleaning-eda-analysis-of-retail-store) — 11,971 transactions after cleaning.
-- [Stats NZ Retail Trade Survey](https://www.stats.govt.nz/information-releases/retail-trade-survey-december-2025-quarter/) — national sales benchmarks for four retail categories mapped to the store’s product categories.
+1. **Data and Aspect Taxonomy Preparation** — Review cleaning, eligibility screening and definition of the seven aspects.
+2. **Model Evaluation** — Model refinement and evaluation using manually annotated reviews.
+3. **Full-Corpus Scoring and Analysis** — Batch scoring, duplicate removal, and generation of overall and store-level profiles and classifications.
 
 ## Limitations
 
-- **Synthetic store data.** The results illustrate how a retailer could use market benchmarks in a simulated scenario.
-- **Category mapping.** Store product categories were matched to broader Stats NZ categories, so differences in product mix can affect comparability.
-- **Recommendation rules.** The dashboard uses a 12% revenue-share threshold and the growth gap to suggest priorities. Managers should also consider margins, stock availability, and local conditions before acting.
-
-## Project files
-
-- [Power BI dashboard (.pbix)](retail-store-performance-benchmarking.pbix)
-- [Python ETL notebook](retail_etl_pipeline.ipynb)
-- [MySQL table creation script](create_tables.sql)
-
-To run the ETL notebook, place the source CSVs in the notebook’s working directory as `retailstore_raw.csv` and `retailtrade_raw.csv`. Create the `retail_bi_dw` database in MySQL and enter your local MySQL password when prompted.
+- The model detected at least one aspect in **66.8%** of retained reviews. Missed mentions and low observation counts can affect store-level comparisons.
+- The same 400 annotated reviews were used for model refinement and evaluation. An independent post-refinement test would give a stronger estimate of performance on new reviews.
+- The findings reflect self-selected online reviews from 40 sampled US stores. The dashboard is an academic prototype, and its usefulness was not evaluated with store managers. The classifications indicate where to investigate further.
